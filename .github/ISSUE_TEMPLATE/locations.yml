@@ -1,1 +1,18 @@
-
+name: Submit pet locations / Fundorte einreichen
+description: Share the pet spawn points and vendors PetCompass learned in your game.
+title: "Locations: "
+labels: ["locations"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In game: open PetCompass → **Map** → **Export**, press Ctrl+A, Ctrl+C and paste it below.
+        Im Spiel: PetCompass öffnen → **Karte** → **Exportieren**, Strg+A, Strg+C und unten einfügen.
+  - type: textarea
+    id: export
+    attributes:
+      label: Export string / Exportstring
+      description: Starts with PC2| / Beginnt mit PC2|
+      render: text
+    validations:
+      required: true
