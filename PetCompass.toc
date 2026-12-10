@@ -1,0 +1,45 @@
+## Interface: 120107
+## Title: |cff4fc3f7Pet|rCompass
+## Notes: Pet collection, map pins, vendors, battle helper, teams and leveling queue in one addon.
+## Notes-deDE: Haustier-Sammlung, Kartenpins, Händler, Kampfhilfe, Teams und Leveling-Queue in einem Addon.
+## Author: streamontobi
+## Version: @project-version@
+## SavedVariables: PetCompassDB
+## IconTexture: Interface\Icons\INV_Pet_BattlePetTraining
+## AddonCompartmentFunc: PetCompass_OnCompartmentClick
+## X-License: All Rights Reserved
+
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\frFR.lua
+Locales\itIT.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+
+Core.lua
+
+Data\Meta.lua
+Data\Species.lua
+Data\Spawns.lua
+Data\Vendors.lua
+
+Style.lua
+Link.lua
+Collection.lua
+Spawns.lua
+Vendors.lua
+Teams.lua
+Queue.lua
+Zone.lua
+Advisor.lua
+Battle.lua
+MinimapPins.lua
+WorldMapPins.lua
+PetCompass.xml
+Journal.lua
+MinimapButton.lua
+UI.lua
