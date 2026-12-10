@@ -12,3 +12,4 @@ ignore:
   - DESCRIPTION.md
   - UNRELEASED.md
   - VERSION
+  - pkgmeta.yaml
