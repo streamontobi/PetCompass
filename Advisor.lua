@@ -129,9 +129,15 @@ function A:Suggest(enemies)
   for _, e in ipairs(enemies) do maxLevel = math.max(maxLevel, e.level) end
   local minLevel = math.min(25, maxLevel)
 
+  -- leveling: when the queue is active, its next pet takes the queue slot
+  -- and the other two slots are picked to carry the fight alone
+  local levelPet = ns.db.queueEnabled and ns.Queue:Top() or nil
+  local levelInfo = levelPet and C.ownedPets[levelPet]
+  if levelInfo and not levelInfo.canBattle then levelPet, levelInfo = nil, nil end
+
   local cands = {}
   for petID, p in pairs(C.ownedPets) do
-    if p.canBattle and p.level >= minLevel then
+    if p.canBattle and p.level >= minLevel and petID ~= levelPet then
       local health, maxHealth = C_PetJournal.GetPetStats(petID)
       if health and health > 0 then
         local abilities, types = pickAbilities(p.speciesID, p.level, enemies)
@@ -151,6 +157,7 @@ function A:Suggest(enemies)
 
   -- one specialist per enemy (in fight order), then fill with all-rounders
   local team, used = {}, {}
+  local carriers = levelPet and 2 or 3
   local function take(key)
     local best
     for _, c in ipairs(cands) do
@@ -161,8 +168,14 @@ function A:Suggest(enemies)
     end
     if best then used[best.c.petID] = true; team[#team + 1] = best.c end
   end
-  for i = 1, math.min(3, #enemies) do take(i) end
-  while #team < 3 and #team < #cands do take(nil) end
+  for i = 1, math.min(carriers, #enemies) do take(i) end
+  while #team < carriers and #team < #cands do take(nil) end
+
+  if levelPet then
+    local abilities = pickAbilities(levelInfo.speciesID, levelInfo.level, enemies)
+    local slot = math.min(ns.db.queueSlot or 1, #team + 1)
+    table.insert(team, slot, { petID = levelPet, abilities = abilities, leveling = true })
+  end
   return team
 end
 
@@ -256,7 +269,7 @@ end
 local card
 local function buildCard()
   card = S.Frame(UIParent, S.BG, S.ACCENT, "PetCompassSuggest")
-  card:SetSize(330, 150)
+  card:SetSize(330, 160)
   card:SetPoint("TOP", 0, -170)
   card:SetFrameStrata("DIALOG")
   card:EnableMouse(true)
@@ -272,7 +285,7 @@ local function buildCard()
   for i = 1, 3 do
     local f = CreateFrame("Frame", nil, card)
     f:SetSize(96, 80)
-    f:SetPoint("TOPLEFT", 12 + (i - 1) * 104, -34)
+    f:SetPoint("TOPLEFT", 12 + (i - 1) * 104, -44)
     f.pet = S.PetIcon(f, 40)
     f.pet:SetPoint("TOP")
     f.pet:SetScript("OnEnter", function(self)
@@ -283,6 +296,9 @@ local function buildCard()
       GameTooltip:Show()
     end)
     f.pet:SetScript("OnLeave", GameTooltip_Hide)
+    f.tag = S.Text(f, 9, S.ACCENT, "OUTLINE")
+    f.tag:SetPoint("TOP", f.pet, "TOP", 0, 10)
+    f.tag:SetText(L.LEVELING_TAG)
     f.name = S.Text(f, 10)
     f.name:SetPoint("TOP", f.pet, "BOTTOM", 0, -3)
     f.name:SetWidth(96)
@@ -303,6 +319,10 @@ local function buildCard()
   card.none = S.Text(card, 11, S.DIM)
   card.none:SetPoint("TOPLEFT", 12, -40)
   card.none:SetText(L.SUGGEST_NONE)
+  card.hint = S.Text(card, 10, S.DIM)
+  card.hint:SetPoint("BOTTOMLEFT", 12, 14)
+  card.hint:SetPoint("RIGHT", card.load, "LEFT", -8, 0)
+  card.hint:SetWordWrap(true)
 end
 
 function A:ShowFor(enemies, name)
@@ -312,6 +332,9 @@ function A:ShowFor(enemies, name)
   card.title:SetText(L.SUGGEST_TITLE:format(name or "?"))
   card.none:SetShown(not team)
   card.load:SetShown(team ~= nil)
+  local leveling = false
+  for _, c in ipairs(team or {}) do if c.leveling then leveling = true end end
+  card.hint:SetText(leveling and L.LEVELING_HINT or "")
   for i, f in ipairs(card.slots) do
     local c = team and team[i]
     if c then
@@ -319,6 +342,7 @@ function A:ShowFor(enemies, name)
       f.pet.petID = c.petID
       f.pet:SetPet(p.icon, p.quality, p.level)
       f.name:SetText(p.name)
+      f.tag:SetShown(c.leveling == true)
       for a = 1, 3 do
         local id = c.abilities[a]
         local _, _, icon = id and C_PetBattles.GetAbilityInfoByID(id)

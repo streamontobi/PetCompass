@@ -1,0 +1,14 @@
+package-as: PetCompass
+
+manual-changelog:
+  filename: RELEASE_NOTES.md
+  markup-type: markdown
+
+ignore:
+  - tools
+  - .github
+  - README.md
+  - MAINTAINING.md
+  - DESCRIPTION.md
+  - UNRELEASED.md
+  - VERSION

@@ -3,7 +3,7 @@
 ## Einmalig einrichten
 
 1. **Repo anlegen:** Auf GitHub `streamontobi/PetCompass` (öffentlich) erstellen. Den kompletten Inhalt dieses Ordners hochladen
-   (Add file → Upload files, Ordner per Drag & Drop aus dem Explorer). Wichtig: Die Ordner `.github` und die Datei `.pkgmeta` müssen mit hoch.
+   (Add file → Upload files, Ordner per Drag & Drop aus dem Explorer). Wichtig: Die Ordner `.github` und die Datei `pkgmeta.yaml` müssen mit hoch.
 2. **CurseForge-Projekt** anlegen (falls noch nicht da) und die **Project ID** notieren (rechts auf der Projektseite unter „About Project“).
 3. **CurseForge API-Token:** curseforge.com → Profil → *API Tokens* → neuen Token erzeugen.
 4. **Blizzard API-Zugang:** develop.battle.net → *API Access* → *Create Client* (Name egal, Redirect-URL leer lassen bzw. `https://localhost`). Client ID und Secret notieren.
