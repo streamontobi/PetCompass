@@ -104,6 +104,8 @@ local L = {
   OPT_SUGGEST      = "Suggest a team when targeting wild pets and known tamers",
   SWAP_TO          = "Swap to %s",
   ACTIVE_BEST      = "Best choice: %s",
+  LEVELING_TAG     = "LEVELING",
+  LEVELING_HINT    = "Start with the leveling pet, swap after one turn.",
 }
 
 -- strings the game client already translates
