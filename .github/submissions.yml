@@ -1,0 +1,54 @@
+# When the maintainer adds the label "approved" to a location submission
+# issue, the export string is stored and merged in the next data run.
+name: Accept location submission
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: release
+
+jobs:
+  accept:
+    if: github.event.label.name == 'approved'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Store submission
+        id: store
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          if python tools/accept_submission.py; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Commit
+        if: steps.store.outputs.ok == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/submissions
+          git commit -m "Location submission #${{ github.event.issue.number }}"
+          git push
+
+      - name: Reply
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ "${{ steps.store.outputs.ok }}" = "true" ]; then
+            gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "Thanks! Your locations will be part of the next data update. / Danke! Deine Fundorte sind im nächsten Datenupdate dabei."
+            gh issue close "$NUMBER" --repo "$GITHUB_REPOSITORY"
+          else
+            gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "No valid PetCompass export string found. / Kein gültiger PetCompass-Exportstring gefunden."
+            gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label approved
+          fi
