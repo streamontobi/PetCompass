@@ -9,6 +9,9 @@ local TEMPLATE = "PetCompassWorldMapPinTemplate"
 
 PetCompassWorldMapPinMixin = CreateFromMixins(MapCanvasPinMixin)
 
+-- SetPassThroughButtons is protected: calling it from addon pins in combat gets blocked
+function PetCompassWorldMapPinMixin:SetPassThroughButtons() end
+
 local function circle(tex, owner, inset)
   local mask = owner:CreateMaskTexture()
   mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
