@@ -179,7 +179,7 @@ def write_lua(name, body):
 
 
 def generate(species, spawns, vendors):
-    ids = sorted(int(k) for k, v in species.items() if v.get("battle") or v.get("capturable")) if species else []
+    ids = sorted(int(k) for k in species) if species else []
     changed = write_lua("Species.lua", 'ns.Data.species = "%s"\n' % ",".join(map(str, ids)))
     lines = []
     for map_id in sorted(spawns, key=int):
