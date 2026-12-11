@@ -1,5 +1,10 @@
 # PetCompass Changelog
 
+## v1.2 (2026-12-11)
+
+### Pet data / Haustierdaten
+- +4 pet locations in 3 zones / +4 Fundorte in 3 Zonen
+
 ## v1.1 (2026-12-10)
 
 - Fixed a Lua error on the world map that broke the pins and the panel buttons / Lua-Fehler auf der Weltkarte behoben, durch den Pins und Panel-Buttons nicht funktionierten
